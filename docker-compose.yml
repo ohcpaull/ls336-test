@@ -1,0 +1,65 @@
+services::
+  lakeshore:
+    build: .
+    ports:
+      - "10767:10767"
+
+  influxdb:
+    image: influxdb:2
+    container_name: influxdb
+    restart: unless-stopped
+    ports:
+      - "8086:8086"
+    volumes: 
+      - influxdb-data:/var/lib/influxdb2
+    environment:
+      NO_PROXY: influxdb,mosquitto,localhost,127.0.0.1
+      no_proxy: influxdb,mosquitto,localhost,127.0.0.1
+      DOCKER_INFLUXDB_INIT_MODE: setup
+      DOCKER_INFLUXDB_INIT_USERNAME: oliverp
+      DOCKER_INFLUXDB_INIT_PASSWORD: "sample123"
+      DOCKER_INFLUXDB_INIT_ORG: acns
+      DOCKER_INFLUXDB_INIT_BUCKET: mqtt-data
+      DOCKER_INFLUXDB_INIT_ADMIN_TOKEN: "P94FIifC3hccUC65I6ti_cu8EJq65rRp4_RklDIAviDEFzZtwbT1x11fYFZO80voQlzupAgMwOj6NnjFMNC8BA=="
+
+  telegraf:
+    image: telegraf:latest
+    container_name: telegraf
+    environment:
+      INFLUX_TOKEN: "P94FIifC3hccUC65I6ti_cu8EJq65rRp4_RklDIAviDEFzZtwbT1x11fYFZO80voQlzupAgMwOj6NnjFMNC8BA=="
+      NO_PROXY: influxdb,mosquitto,localhost,127.0.0.1
+      no_proxy: influxdb,mosquitto,localhost,127.0.0.1
+    restart: unless-stopped
+    depends_on:
+      - influxdb
+      - mosquitto
+    volumes:
+      - ./telegraf.conf:/etc/telegraf/telegraf.conf:ro
+
+  mosquitto:
+    image: eclipse-mosquitto
+    container_name: mosquitto
+    ports:
+      - "1883:1883"
+      - "9001:9001"
+    volumes:
+      - ./mosquitto.conf:/mosquitto/config/mosquitto.conf
+
+  grafana:
+    image: grafana/grafana
+    container_name: grafana
+    environment:
+      NO_PROXY: influxdb,mosquitto,localhost,127.0.0.1
+      no_proxy: influxdb,mosquitto,localhost,127.0.0.1
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+
+  secop-bridge:
+    build: ./secop-bridge
+    depends_on:
+      - mosquitto
+      - lakeshore
+
+volumes:
+  influxdb-data:
