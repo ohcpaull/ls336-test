@@ -1,4 +1,4 @@
-services::
+services:
   lakeshore:
     build: .
     ports:
@@ -10,17 +10,17 @@ services::
     restart: unless-stopped
     ports:
       - "8086:8086"
-    volumes: 
+    volumes:
       - influxdb-data:/var/lib/influxdb2
     environment:
       NO_PROXY: influxdb,mosquitto,localhost,127.0.0.1
       no_proxy: influxdb,mosquitto,localhost,127.0.0.1
-      DOCKER_INFLUXDB_INIT_MODE: setup
-      DOCKER_INFLUXDB_INIT_USERNAME: oliverp
-      DOCKER_INFLUXDB_INIT_PASSWORD: "sample123"
-      DOCKER_INFLUXDB_INIT_ORG: acns
-      DOCKER_INFLUXDB_INIT_BUCKET: mqtt-data
-      DOCKER_INFLUXDB_INIT_ADMIN_TOKEN: "P94FIifC3hccUC65I6ti_cu8EJq65rRp4_RklDIAviDEFzZtwbT1x11fYFZO80voQlzupAgMwOj6NnjFMNC8BA=="
+      DOCKER_INFLUXDB_INIT_MODE: setup
+      DOCKER_INFLUXDB_INIT_USERNAME: oliverp
+      DOCKER_INFLUXDB_INIT_PASSWORD: "sample123"
+      DOCKER_INFLUXDB_INIT_ORG: acns
+      DOCKER_INFLUXDB_INIT_BUCKET: mqtt-data
+      DOCKER_INFLUXDB_INIT_ADMIN_TOKEN: "P94FIifC3hccUC65I6ti_cu8EJq65rRp4_RklDIAviDEFzZtwbT1x11fYFZO80voQlzupAgMwOj6NnjFMNC8BA=="
 
   telegraf:
     image: telegraf:latest
