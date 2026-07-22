@@ -1,8 +1,11 @@
 services:
   lakeshore:
     build: .
+    container_name: secop-ls336
     ports:
       - "10767:10767"
+    volumes:
+      - ./frappy-cfg/ls336_cfg.py:/app/frappy-cfg/ls336_cfg.py:ro
 
   influxdb:
     image: influxdb:2
@@ -57,6 +60,7 @@ services:
 
   secop-bridge:
     build: ./secop-bridge
+    container_name: secop-bridge
     depends_on:
       - mosquitto
       - lakeshore

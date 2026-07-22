@@ -68,4 +68,3 @@ ENTRYPOINT []
 FROM app_base AS lakeshore
 
 CMD ["frappy-server", "-g", "frappy-cfg/generalConfig.cfg", "-c", "frappy-cfg/ls336_cfg.py", "ls336"]
-
