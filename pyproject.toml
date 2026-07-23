@@ -1,16 +1,18 @@
 [project]
 name = "ls336-test"
 version = "0.1.0"
-description = "Add your description here"
+description = "A test environment for equipment communication using Frappy and other containerised applications"
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [
     "bluesky>=1.15.1",
     "databroker>=2.0.1",
-    "frappy>=0.0.2",
+    "frappy-core",
     "ipykernel>=7.3.0",
     "matplotlib>=3.11.1",
     "paho-mqtt>=2.1.0",
     "scipy>=1.17.1",
-    "secop-ophyd>=0.19.3",
 ]
+
+[tool.uv.sources]
+frappy-core = { path = "../frappy", editable = true }

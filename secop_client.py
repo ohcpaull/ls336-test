@@ -7,6 +7,6 @@ c.connect()
 #for i in range(10):
 #    print(c.getParameter('T', 'value'))
 #    time.sleep(10)
-c.setParameter('T', 'target', 300)
+c.setParameter('T', 'target', 310)
 
 
