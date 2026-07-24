@@ -8,7 +8,7 @@ Node('ls336.platypus.acns',  # a globally unique identification
       interface='tcp://10767')  # you might choose any port number > 1024
 IO('io', lakeshore_uri)  # the communicator (its class will be detected automatically)
 Mod('T',
-    'frappy_demo.lakeshore.TemperatureLoop',
+    'frappy_acns.lakeshore.TemperatureLoop',
     'Sample Temperature',
     io='io',
     channel='A',  # the channel on the LakeShore for this module

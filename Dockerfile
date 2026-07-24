@@ -1,70 +1,34 @@
-#ls336
-FROM ghcr.io/astral-sh/uv:python3.11-bookworm-slim AS baseimage
-#FROM python:3.11-slim-bookworm AS baseimage
+FROM ghcr.io/astral-sh/uv:python3.11-bookworm-slim
 
-# Install system dependencies
 RUN apt-get update && \
     apt-get install -y --no-install-recommends \
     git \
     libzbar0 \
     libgl1-mesa-glx \
-    libglib2.0-0 \
-    && rm  -rf /var/lib/apt/lists/* \
-    && apt-get clean
+    libglib2.0-0 && \
+    rm -rf /var/lib/apt/lists/*
 
-# Install the project into /app
-WORKDIR /app
+WORKDIR /workspace
 
-# Enable bytecode compilation
-ENV UV_COMPILE_BYTECODE=1
+# Copy frappy for build-time dependency resolution
+COPY frappy /workspace/frappy
 
-# Copy from the cache instead of  linking since it is a mounted volume
-ENV UV_LINK_MODE=copy
+RUN mkdir -p /workspace/ls336_test
 
-# Ensure installed tools can be executed out of the box
-ENV UV_TOOL_BIN_DIR=/usr/local/bin
+# Copy project files
+COPY ls336_test/pyproject.toml /workspace/ls336_test/
+COPY ls336_test/uv.lock /workspace/ls336_test/
+COPY ls336_test/frappy-cfg /workspace/ls336_test/frappy-cfg
 
-FROM baseimage AS deps
+WORKDIR /workspace/ls336_test
 
-# Install project python dependencies with UV lockfile
-RUN --mount=type=cache,target=/root/.cache/uv \
-    --mount=type=bind,source=uv.lock,target=uv.lock \
-    --mount=type=bind,source=pyproject.toml,target=pyproject.toml \
-    uv sync --locked --no-install-project --no-default-groups
+# Install dependencies
+RUN uv sync --locked --no-default-groups
 
-FROM deps AS all_deps
+RUN .venv/bin/python -c "import frappy; print('Frappy OK')"
+RUN .venv/bin/python -c "import frappy_acns; print('ACNS OK')"
+RUN .venv/bin/frappy-server --help
 
-# Install project python dependencies with UV lockfile
-RUN --mount=type=cache,target=/root/.cache/uv \
-    --mount=type=bind,source=uv.lock,target=uv.lock \
-    --mount=type=bind,source=pyproject.toml,target=pyproject.toml \
-    uv sync --locked --no-install-project --all-groups
+ENV PATH="/workspace/ls336_test/.venv/bin:$PATH"
 
-FROM deps AS app_base
-
-COPY . /app
-
-RUN --mount=type=cache,target=/root/.cache/uv \
-    uv sync --locked --no-default-groups
-
-# Place executables in the environment at the front of the path
-ENV PATH="/app/.venv/bin:$PATH"
-
-# Reset the entrypoint, don't invoke `uv`
-ENTRYPOINT []
-
-FROM all_deps AS app_all_deps_base
-
-# Then, add the rest of the project source code and install it
-COPY . /app
-
-RUN --mount=type=cache,target=/root/.cache/uv \
-    uv sync --locked --all-groups
-
-ENV PATH="/app/.venv/bin:$PATH"
-
-ENTRYPOINT []
-
-FROM app_base AS lakeshore
-
-CMD ["frappy-server", "-g", "frappy-cfg/generalConfig.cfg", "-c", "frappy-cfg/ls336_cfg.py", "ls336"]
+CMD ["frappy-server", "-g", "./frappy-cfg/generalConfig.cfg", "-c", "/workspace/frappy-cfg/ls336_cfg.py", "ls336"]

@@ -1,11 +1,14 @@
 services:
   lakeshore:
-    build: .
+    build: 
+      context: ..
+      dockerfile: ls336_test/Dockerfile
     container_name: secop-ls336
     ports:
       - "10767:10767"
     volumes:
-      - ./frappy-cfg/ls336_cfg.py:/app/frappy-cfg/ls336_cfg.py:ro
+      - ../frappy:/workspace/frappy
+      - ./frappy-cfg:/workspace/frappy-cfg
 
   influxdb:
     image: influxdb:2
@@ -64,6 +67,8 @@ services:
     depends_on:
       - mosquitto
       - lakeshore
+    volumes:
+      - ./secop-bridge/secop_to_mqtt.py:/app/secop_to_mqtt.py
 
 volumes:
   influxdb-data:
