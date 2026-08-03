@@ -3,7 +3,7 @@
 import json
 import time
 import logging
-from datetime import datetime
+from datetime import datetime, timezone
 
 import paho.mqtt.client as mqtt
 from frappy.client import SecopClient
@@ -18,7 +18,7 @@ SECOP_PORT = 10767
 MQTT_HOST = "mosquitto"
 MQTT_PORT = 1883
 
-TOPIC_ROOT = "ics1-sample/cryo"
+TOPIC_ROOT = "ics1-sample/cf17"
 
 POLL_INTERVAL = 5
 
@@ -40,6 +40,7 @@ mqtt_client = mqtt.Client(
 )
 
 time.sleep(5)
+
 while True:
     try:
         mqtt_client.connect(MQTT_HOST, MQTT_PORT, 60)
@@ -77,14 +78,24 @@ def publish_json(topic, payload):
 
 def publish_value(module_name, parameter_name, value):
     topic = f"{TOPIC_ROOT}/{module_name}/{parameter_name}"
-
-    payload = {
-        "timestamp": datetime.utcnow().isoformat(),
-        "module": module_name,
-        "parameter": parameter_name,
-        "value": value
-    }
-
+    
+    if parameter_name == "status":
+        payload = {
+            "timestamp": datetime.fromtimestamp(value.timestamp, tz=timezone.utc).isoformat(),
+            "module": module_name,
+            "parameter": parameter_name,
+            "status_code": value.value[0],
+            "status_message": value.value[1],
+            
+        }
+    else:
+        payload = {
+            "timestamp": datetime.fromtimestamp(value.timestamp, tz=timezone.utc).isoformat(),
+            "module": module_name,
+            "parameter": parameter_name,
+            "value": value.formatted()
+        }
+        
     publish_json(topic, payload)
 
 
