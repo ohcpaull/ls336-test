@@ -93,7 +93,7 @@ def publish_value(module_name, parameter_name, value):
             "timestamp": datetime.fromtimestamp(value.timestamp, tz=timezone.utc).isoformat(),
             "module": module_name,
             "parameter": parameter_name,
-            "value": value.formatted()
+            "value": float(value.value)
         }
         
     publish_json(topic, payload)
